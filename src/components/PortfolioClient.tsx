@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { UI_COPY } from "@/data/content";
 import {
   CATEGORY_OPTIONS,
-  PROJECTS,
   type Language,
   type ProjectCategory,
   type ProjectItem,
@@ -41,12 +40,22 @@ function getServerLangSnapshot(): Language {
   return "en";
 }
 
+function isImageAvailable(imagePath: string, localSet: Set<string>): boolean {
+  if (/^https?:\/\//i.test(imagePath)) return true;
+  return localSet.has(imagePath);
+}
+
 interface PortfolioClientProps {
-  /** Paths under /public (e.g. "/projects/carz-wash.png") detected on disk at render time */
+  /** Live project list loaded from Vercel Blob / local store / seed */
+  projects: ProjectItem[];
+  /** Paths under /public (e.g. "/projects/carz-wash.jpg") detected on disk at render time */
   availableImages: string[];
 }
 
-export function PortfolioClient({ availableImages }: PortfolioClientProps) {
+export function PortfolioClient({
+  projects,
+  availableImages,
+}: PortfolioClientProps) {
   const lang = useSyncExternalStore(
     subscribeLang,
     getLangSnapshot,
@@ -71,27 +80,27 @@ export function PortfolioClient({ availableImages }: PortfolioClientProps) {
   );
 
   const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: PROJECTS.length };
-    for (const project of PROJECTS) {
+    const counts: Record<string, number> = { all: projects.length };
+    for (const project of projects) {
       counts[project.category] = (counts[project.category] ?? 0) + 1;
     }
     return counts;
-  }, []);
+  }, [projects]);
 
   const filteredProjects = useMemo(() => {
-    if (activeCategory === "all") return PROJECTS;
-    return PROJECTS.filter((project) => project.category === activeCategory);
-  }, [activeCategory]);
+    if (activeCategory === "all") return projects;
+    return projects.filter((project) => project.category === activeCategory);
+  }, [activeCategory, projects]);
 
   const liveCount = useMemo(
     () =>
-      PROJECTS.filter((project) => project.status === "live_production").length,
-    []
+      projects.filter((project) => project.status === "live_production").length,
+    [projects]
   );
 
   const sectorCount = useMemo(
-    () => new Set(PROJECTS.map((project) => project.category)).size,
-    []
+    () => new Set(projects.map((project) => project.category)).size,
+    [projects]
   );
 
   const handleToggleLang = () => {
@@ -116,7 +125,7 @@ export function PortfolioClient({ availableImages }: PortfolioClientProps) {
       <main>
         <Hero
           lang={lang}
-          totalProjects={PROJECTS.length}
+          totalProjects={projects.length}
           liveCount={liveCount}
           sectorCount={sectorCount}
         />
@@ -192,7 +201,10 @@ export function PortfolioClient({ availableImages }: PortfolioClientProps) {
                   key={project.id}
                   project={project}
                   lang={lang}
-                  hasLocalImage={availableImageSet.has(project.image)}
+                  hasLocalImage={isImageAvailable(
+                    project.image,
+                    availableImageSet
+                  )}
                   onOpenOverview={setSelectedProject}
                 />
               ))}
@@ -214,7 +226,7 @@ export function PortfolioClient({ availableImages }: PortfolioClientProps) {
         lang={lang}
         hasLocalImage={
           selectedProject
-            ? availableImageSet.has(selectedProject.image)
+            ? isImageAvailable(selectedProject.image, availableImageSet)
             : false
         }
         onClose={() => setSelectedProject(null)}

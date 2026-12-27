@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PortfolioClient } from "@/components/PortfolioClient";
+import { getCachedProjects } from "@/lib/projects-store";
 
 const IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp", ".avif"]);
 
@@ -18,7 +19,13 @@ function getAvailableProjectImages(): string[] {
   }
 }
 
-export default function HomePage() {
-  const availableImages = getAvailableProjectImages();
-  return <PortfolioClient availableImages={availableImages} />;
+export default async function HomePage() {
+  const [projects, availableImages] = await Promise.all([
+    getCachedProjects(),
+    Promise.resolve(getAvailableProjectImages()),
+  ]);
+
+  return (
+    <PortfolioClient projects={projects} availableImages={availableImages} />
+  );
 }
