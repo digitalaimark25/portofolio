@@ -17,6 +17,7 @@ const ibmPlexArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://portofolio-nine-mauve-22.vercel.app"),
   title: "Mark Albert — Web Apps & Digital Systems for Local Businesses",
   description:
     "Custom web apps, booking systems, and digital operations turning manual bookings, paper tracking, and scattered orders into fast, automated web apps.",
@@ -24,7 +25,24 @@ export const metadata: Metadata = {
     title: "Mark Albert — Web Apps & Digital Systems",
     description:
       "Custom web apps, booking systems, and digital operations for restaurants, gyms, car washes, rental fleets, and retail stores.",
+    url: "/",
+    siteName: "Mark Albert",
     type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Mark Albert — Custom Web Apps, Booking Systems & Digital Operations for Local Businesses",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Mark Albert — Web Apps & Digital Systems",
+    description:
+      "Custom web apps, booking systems, and digital operations for restaurants, gyms, car washes, rental fleets, and retail stores.",
+    images: ["/og-image.png"],
   },
 };
 
